@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>The Cult Movies Collector</title>
+<title>TheCultMoviesApp</title>
 
 <!-- Favicon Standard per Browser Desktop -->
 <link rel="icon" href="favicon.ico?v=1" type="image/x-icon">
@@ -34,36 +34,52 @@ html, body {
   box-sizing: border-box;
 }
 
-/* 2. SCHERMATA INIZIALE (Prima dell'installazione) */
+/* 2. SCHERMATA INIZIALE (Prima dell'installazione) - grafica ufficiale TheCultMoviesApp */
 .welcome-screen {
-  display: flex; 
-  flex-direction: column; 
-  justify-content: center; 
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  text-align: center; 
+  text-align: center;
   height: 100%;
   width: 100%;
-  padding: 24px;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 28px);
   box-sizing: border-box;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(500px 400px at 50% 0%, rgba(212,175,55,.13), transparent 70%),
+    #090909;
 }
-.welcome-screen p {
-  color: #aaaaaa;
-  max-width: 320px;
-  line-height: 1.5;
-  margin-bottom: 25px;
+.welcome-inner { margin: auto 0; width: 100%; max-width: 380px; }
+.welcome-logo { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 0 40px rgba(212,175,55,.18); }
+.welcome-screen h2 {
+  font-family: Georgia, serif; font-weight: 600; letter-spacing: .045em;
+  font-size: 27px; color: #e5c56b; margin: 14px 0 4px;
 }
+.welcome-sub { color: rgba(255,255,255,.55); font-size: 13px; margin: 0 0 20px; }
+.welcome-card {
+  text-align: left; background: #101010; border: 1px solid rgba(255,255,255,.10);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+}
+.welcome-card .tag { font-size: 10px; letter-spacing: .14em; color: #d8c79a; font-weight: 700; }
+.welcome-card h3 { font-size: 15px; margin: 4px 0 6px; color: #fff; }
+.welcome-card p { color: #c6c6c6; font-size: 13px; line-height: 1.55; margin: 0; }
+.welcome-card strong { color: #fff; }
+.welcome-stop { color: #f4d77e; font-weight: 700; }
 
 .btn-install {
-  background-color: #ffffff; 
-  color: #000000; 
-  font-weight: bold;
-  padding: 14px 28px; 
-  border-radius: 8px; 
-  border: none;
-  cursor: pointer; 
-  font-size: 16px; 
+  background-color: #2b2512;
+  color: #fff7d7;
+  font-weight: 700;
+  letter-spacing: .06em;
+  padding: 14px 26px;
+  border-radius: 8px;
+  border: 1px solid #6b5a2c;
+  cursor: pointer;
+  font-size: 14px;
   text-decoration: none;
   display: inline-block;
+  margin-top: 8px;
 }
 
 /* 3. CONTENITORE DELL'APP REALE (Nascosto all'inizio, si attiva dalla Home) */
@@ -130,11 +146,29 @@ html, body {
 
   <!-- SCHERMATA DI BENVENUTO (Si vede solo se aperta nel normale browser) -->
   <div id="welcomeScreen" class="welcome-screen">
-    <h2>The Cult Movies Collector</h2>
-    <p>Per avviare l'applicazione a schermo intero senza barre del browser, aggiungila alla schermata Home del tuo telefono e aprila da lì.</p>
-    <a href="https://script.google.com/macros/s/AKfycbxYFekITzqlN8TMB8PBukJxOYydrzkO2oFlY7t6w-rHMSyDf_prx0fg86uks28FFdGb/exec" class="btn-install">
-      Apri nel Browser
-    </a>
+    <div class="welcome-inner">
+      <img class="welcome-logo" src="android-chrome-512x512.png" alt="Logo TheCultMoviesApp">
+      <h2>TheCultMoviesApp</h2>
+      <p class="welcome-sub">La tua passione per il cinema, sempre con te.</p>
+
+      <div class="welcome-card">
+        <div class="tag">SUL TELEFONO · CONSIGLIATO</div>
+        <h3>Installa l'app sulla Home</h3>
+        <p><strong>iPhone (Safari):</strong> Condividi → Aggiungi alla schermata Home.<br>
+        <strong>Android (Chrome):</strong> menu ⋮ → Installa app.<br>
+        Poi aprila dall'icona. <span class="welcome-stop">Non toccare il pulsante qui sotto.</span></p>
+      </div>
+
+      <div class="welcome-card">
+        <div class="tag">DAL COMPUTER O DAL BROWSER</div>
+        <h3>Usa l'app senza installarla</h3>
+        <p>Tocca il pulsante qui sotto per aprirla subito nel browser.</p>
+      </div>
+
+      <a href="https://script.google.com/macros/s/AKfycbxYFekITzqlN8TMB8PBukJxOYydrzkO2oFlY7t6w-rHMSyDf_prx0fg86uks28FFdGb/exec" class="btn-install">
+        Apri nel Browser
+      </a>
+    </div>
   </div>
 
   <!-- INTERFACCIA APP NATIVA (Si attiva solo quando viene aperta dalla Home dello schermo) -->
