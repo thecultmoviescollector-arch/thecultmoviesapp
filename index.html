@@ -213,6 +213,42 @@ html, body {
       } catch (err) {}
     });
   })();
+
+  // Controllo al ritorno in primo piano: se l'app era stata avviata (ha detto «ready») e dopo mezzo minuto
+  // in background non risponde a un «ci sei?», ricarica solo la finestra dell'app (niente riavvio del telefono).
+  (function () {
+    var fr = document.querySelector('.app-frame');
+    if (!fr) return;
+    var ORIGIN = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
+    var appReady = false, appWin = null, hiddenAt = 0, pingT = 0;
+    function ricarica() {
+      appReady = false; appWin = null; clearTimeout(pingT);
+      var u = fr.src; fr.src = 'about:blank';
+      setTimeout(function () { fr.src = u; }, 80);
+    }
+    window.addEventListener('message', function (e) {
+      try {
+        if (window.top !== window.self) return;
+        if (!ORIGIN.test(e.origin)) return;
+        var d = e.data;
+        if (!d || d.tcmc !== 1) return;
+        if (d.type === 'ready') { appReady = true; appWin = e.source; }
+        else if (d.type === 'pong') { clearTimeout(pingT); }
+        else if (d.type === 'reload') { ricarica(); }
+      } catch (err) {}
+    });
+    function ritorno() {
+      if (document.visibilityState === 'hidden') { if (!hiddenAt) hiddenAt = Date.now(); return; }
+      if (!hiddenAt) return;
+      var assente = Date.now() - hiddenAt; hiddenAt = 0;
+      if (!appReady || !appWin || assente < 30000) return;
+      clearTimeout(pingT);
+      try { appWin.postMessage({ tcmc: 1, type: 'ping' }, '*'); } catch (err) {}
+      pingT = setTimeout(ricarica, 6000);
+    }
+    document.addEventListener('visibilitychange', ritorno);
+    window.addEventListener('pageshow', ritorno);
+  })();
 </script>
 
 </body>
