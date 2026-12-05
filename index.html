@@ -98,7 +98,7 @@ html, body {
   /* Spazio per l'header superiore (circa 52px totali) */
   padding-top: calc(env(safe-area-inset-top, 20px) + 32px);   
   /* Spazio esatto occupato dalla maschera in basso (0px su PC, ~34px su iPhone) */
-  padding-bottom: env(safe-area-inset-bottom, 0px); 
+  padding-bottom: 0; /* v3: l'app arriva fino al bordo; la barra in basso dell'app aggiunge da sé l'area sicura */
   box-sizing: border-box;
   background-color: #000000;
 }
@@ -132,10 +132,9 @@ html, body {
   left: 0;
   width: 100%;
   z-index: 10;
-  background-color: rgba(0, 0, 0, 0.6); 
-  backdrop-filter: blur(20px);           
-  -webkit-backdrop-filter: blur(20px);   
-  border-top: 1px solid rgba(255, 255, 255, 0.03); 
+  background-color: transparent; /* v3: nessuna maschera, la barra dell'app arriva al bordo */
+  pointer-events: none;
+  border-top: 0;
   
   /* L'altezza si adatta al millimetro solo alla Safe Area dello smartphone */
   height: env(safe-area-inset-bottom, 0px); 
@@ -226,13 +225,23 @@ html, body {
       var u = fr.src; fr.src = 'about:blank';
       setTimeout(function () { fr.src = u; }, 80);
     }
+    function misuraSafe() {
+      var p = document.createElement('div');
+      p.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none';
+      document.body.appendChild(p); var h = p.offsetHeight; document.body.removeChild(p); return h || 0;
+    }
+    function inviaSafe() {
+      try { if (appWin) appWin.postMessage({ tcmc: 1, type: 'safe', b: misuraSafe() }, '*'); } catch (err) {}
+    }
+    window.addEventListener('resize', inviaSafe);
+    window.addEventListener('orientationchange', function () { setTimeout(inviaSafe, 300); });
     window.addEventListener('message', function (e) {
       try {
         if (window.top !== window.self) return;
         if (!ORIGIN.test(e.origin)) return;
         var d = e.data;
         if (!d || d.tcmc !== 1) return;
-        if (d.type === 'ready') { appReady = true; appWin = e.source; }
+        if (d.type === 'ready') { appReady = true; appWin = e.source; inviaSafe(); }
         else if (d.type === 'pong') { clearTimeout(pingT); }
         else if (d.type === 'reload') { ricarica(); }
       } catch (err) {}
