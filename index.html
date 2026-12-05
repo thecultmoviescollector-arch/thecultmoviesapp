@@ -249,7 +249,14 @@ html, body {
     function fitFrame() {
       var c = document.querySelector('.app-container');
       var h = altezzaPiena();
-      if (c && h) c.style.height = h + 'px';
+      if (c && h) {
+        c.style.height = h + 'px';
+        // l'app è visibile: anche html/body seguono la stessa altezza (a freddo 100dvh può valere meno dello schermo e ritaglia il fondo)
+        if (window.getComputedStyle(c).display !== 'none') {
+          document.documentElement.style.height = h + 'px';
+          document.body.style.height = h + 'px';
+        }
+      }
     }
     function fitDopoRientro() {
       fitFrame();
