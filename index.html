@@ -232,7 +232,7 @@ html, body {
       document.body.appendChild(p); var h = p.offsetHeight; document.body.removeChild(p); return h || 0;
     }
     function inviaSafe() {
-      try { if (appWin) appWin.postMessage({ tcmc: 1, type: 'safe', b: misuraSafe() }, '*'); } catch (err) {}
+      try { if (appWin) appWin.postMessage({ tcmc: 1, type: 'safe', b: misuraSafe(), ih: window.innerHeight, sh: screen.height, vh: (window.visualViewport ? Math.round(window.visualViewport.height) : 0), ch: document.documentElement.clientHeight }, '*'); } catch (err) {}
     }
     window.addEventListener('resize', inviaSafe);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { inviaSafe(); setTimeout(inviaSafe, 400); } });
