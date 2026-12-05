@@ -234,15 +234,33 @@ html, body {
     function inviaSafe() {
       try { if (appWin) appWin.postMessage({ tcmc: 1, type: 'safe', b: misuraSafe(), ih: window.innerHeight, sh: screen.height, vh: (window.visualViewport ? Math.round(window.visualViewport.height) : 0), ch: document.documentElement.clientHeight, fh: (document.querySelector('.app-frame') ? document.querySelector('.app-frame').offsetHeight : 0) }, '*'); } catch (err) {}
     }
+    function altezzaPiena() {
+      var h = window.innerHeight || 0;
+      var vv = window.visualViewport ? Math.round(window.visualViewport.height) : 0;
+      if (vv > h) h = vv;
+      // iPhone/iPad, app installata in verticale: occupa sempre tutto lo schermo. Dopo un cambio di app iOS può dare
+      // un'altezza di finestra più bassa senza avvisare: in quel caso si usa l'altezza dello schermo.
+      try {
+        if (window.navigator.standalone === true && window.matchMedia('(orientation: portrait)').matches
+            && screen.height > h && screen.height - h < 140) h = screen.height;
+      } catch (err) {}
+      return h;
+    }
     function fitFrame() {
       var c = document.querySelector('.app-container');
-      if (c && window.innerHeight) c.style.height = window.innerHeight + 'px';
+      var h = altezzaPiena();
+      if (c && h) c.style.height = h + 'px';
+    }
+    function fitDopoRientro() {
+      fitFrame();
+      [150, 500, 1200, 2500, 5000].forEach(function (ms) { setTimeout(function () { fitFrame(); inviaSafe(); }, ms); });
     }
     fitFrame();
     window.addEventListener('resize', function () { fitFrame(); setTimeout(fitFrame, 300); });
     window.addEventListener('orientationchange', function () { setTimeout(fitFrame, 300); });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { fitFrame(); setTimeout(fitFrame, 400); } });
-    window.addEventListener('pageshow', function () { fitFrame(); setTimeout(fitFrame, 400); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') fitDopoRientro(); });
+    window.addEventListener('pageshow', fitDopoRientro);
+    window.addEventListener('focus', fitDopoRientro);
     setTimeout(fitFrame, 600);
     window.addEventListener('resize', inviaSafe);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { inviaSafe(); setTimeout(inviaSafe, 400); } });
