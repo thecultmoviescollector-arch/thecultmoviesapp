@@ -246,7 +246,9 @@ html, body {
       } catch (err) {}
       return h;
     }
+    var kbOpen = 0, kbT = 0;
     function fitFrame() {
+      if (kbOpen) return; // tastiera aperta: l'altezza non si tocca
       var c = document.querySelector('.app-container');
       var h = altezzaPiena();
       if (c && h) {
@@ -281,6 +283,11 @@ html, body {
         if (!d || d.tcmc !== 1) return;
         if (d.type === 'ready') { appReady = true; appWin = e.source; inviaSafe(); }
         else if (d.type === 'pong') { clearTimeout(pingT); }
+        else if (d.type === 'kb') {
+          clearTimeout(kbT);
+          if (d.open) { kbOpen = 1; kbT = setTimeout(function () { kbOpen = 0; fitDopoRientro(); }, 120000); }
+          else { kbOpen = 0; try { window.scrollTo(0, 0); } catch (err) {} fitDopoRientro(); }
+        }
         else if (d.type === 'reload') { ricarica(); }
       } catch (err) {}
     });
